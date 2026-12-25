@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LinkGuard</title>
+  <meta name="description" content="Take links apart, check them for phishing and shorten them.">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <a class="brand" href="/"><img src="/static/icon.svg" alt="" width="24" height="24">LinkGuard</a>
+      <span id="version" class="version" hidden></span>
+      <nav>
+        <a href="#shorten">Shortener</a>
+        <a href="#links-title">Your links</a>
+      </nav>
+      <a class="outline" href="/api/docs">API docs</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="intro">
+      <h1>Anything to declare?</h1>
+      <p>Paste any long link. See where it really goes, check it for phishing, and get a short link you can trust.</p>
+    </div>
+
+    <form id="shorten" class="console" novalidate>
+      <div class="url-field">
+        <span class="prefix"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#link"/></svg><span id="scheme">https://</span></span>
+        <input id="url" aria-label="Long link" placeholder="Enter or paste a long link" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url">
+        <button id="paste" type="button" class="icon-button" aria-label="Paste from clipboard" title="Paste"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#paste"/></svg></button>
+      </div>
+
+      <section class="panel" aria-labelledby="breakdown-title">
+        <h2 id="breakdown-title">Example: a link in disguise</h2>
+        <ol id="parts"></ol>
+        <p id="analysis" class="analysis" role="status"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#alert"/></svg><span></span></p>
+      </section>
+
+      <div class="options">
+        <div class="panel">
+          <label for="alias">Custom alias</label>
+          <div class="alias-field">
+            <span id="alias-host" class="prefix"></span>
+            <input id="alias" placeholder="my-portfolio" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="alias-hint">
+          </div>
+          <p id="alias-hint" class="hint">Leave empty for a random code</p>
+        </div>
+
+        <div class="panel">
+          <label for="expiry">Expires</label>
+          <select id="expiry">
+            <option value="">Never</option>
+            <option value="1">In 1 hour</option>
+            <option value="24">In 1 day</option>
+            <option value="168">In 7 days</option>
+            <option value="720">In 30 days</option>
+            <option value="custom">On a date</option>
+          </select>
+          <input id="expires-at" type="datetime-local" aria-label="Expiry date and time" hidden>
+          <p class="hint">Expired links stop working at once</p>
+        </div>
+
+        <fieldset class="panel">
+          <legend>Security options</legend>
+          <p id="scan-state" class="scan-state"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#shield"/></svg><span>Phishing scan</span></p>
+          <label class="check"><input id="use-password" type="checkbox"> Password protect</label>
+          <input id="password" type="password" aria-label="Link password" placeholder="At least 4 characters" minlength="4" maxlength="128" autocomplete="new-password" hidden>
+          <label class="check"><input id="track" type="checkbox" checked> Track clicks</label>
+        </fieldset>
+      </div>
+
+      <div id="error" class="error" role="alert" hidden></div>
+      <button class="submit" type="submit">Shorten link</button>
+    </form>
+
+    <div class="workspace">
+      <section aria-labelledby="links-title">
+        <div class="table-head">
+          <h2 id="links-title">Your links</h2>
+          <div class="search"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#search"/></svg><input id="search" type="search" aria-label="Search your links" placeholder="Search links"></div>
+          <div class="segments" role="group" aria-label="Filter by status">
+            <button type="button" data-filter="active" aria-pressed="true">Active</button>
+            <button type="button" data-filter="inactive" aria-pressed="false">Inactive</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Link</th><th>Check</th><th>Clicks</th><th>Created</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="links"></tbody>
+        </table>
+        <p id="empty" class="empty"></p>
+      </section>
+
+      <dl class="tiles" aria-label="Totals">
+        <div><dt><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#clicks"/></svg>Total clicks</dt><dd id="total-clicks">0</dd></div>
+        <div><dt><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#link"/></svg>Active links</dt><dd id="active-links">0</dd></div>
+        <div><dt><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#alert"/></svg>Threats flagged</dt><dd id="threats">0</dd></div>
+        <div><dt title="Time this server takes to answer a redirect, for all links since it started"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#chart"/></svg>Avg redirect</dt><dd id="redirect-time">–</dd></div>
+      </dl>
+    </div>
+  </main>
+
+  <dialog id="qr-dialog" aria-labelledby="qr-title">
+    <h2 id="qr-title"></h2>
+    <img alt="" width="240" height="240">
+    <div class="dialog-actions">
+      <a class="outline" id="qr-save">Save SVG</a>
+      <form method="dialog"><button class="outline">Close</button></form>
+    </div>
+  </dialog>
+
+  <template id="row-template">
+    <tr class="link-row">
+      <td class="link-cell">
+        <a class="short" target="_blank" rel="noopener"></a>
+        <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#arrow"/></svg>
+        <span class="target"></span>
+      </td>
+      <td><span class="pill"></span></td>
+      <td class="clicks" data-label="clicks"></td>
+      <td class="created"></td>
+      <td class="actions">
+        <button type="button" class="icon-button qr" aria-label="Show QR code" title="QR code"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#qr"/></svg></button>
+        <button type="button" class="icon-button copy" aria-label="Copy short link" title="Copy"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#copy"/></svg></button>
+        <button type="button" class="icon-button toggle" aria-label="Show analytics" title="Analytics" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#chart"/></svg></button>
+      </td>
+    </tr>
+    <tr class="details-row" hidden>
+      <td colspan="5">
+        <ul class="reasons"></ul>
+        <dl class="totals">
+          <div><dt>Clicks</dt><dd data-stat="clicks">0</dd></div>
+          <div><dt title="The same person on two days counts twice">Daily visitors</dt><dd data-stat="daily_unique_visitors">0</dd></div>
+          <div><dt>Bot visits</dt><dd data-stat="bot_clicks">0</dd></div>
+        </dl>
+        <h3>Last 14 days (UTC)</h3>
+        <div class="chart" role="img"></div>
+        <div class="axis"><span class="from"></span><span class="to"></span></div>
+        <div class="columns">
+          <div><h3>Devices</h3><ul class="breakdown devices"></ul></div>
+          <div><h3>Referrers</h3><ul class="breakdown referrers"></ul></div>
+        </div>
+        <div class="details-foot">
+          <span class="state" role="status"></span>
+          <button type="button" class="outline disable">Disable link</button>
+        </div>
+      </td>
+    </tr>
+  </template>
+</body>
+</html>

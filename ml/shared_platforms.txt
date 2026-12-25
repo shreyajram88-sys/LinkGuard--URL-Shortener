@@ -1,0 +1,10 @@
+google.com
+microsoft.com
+sharepoint.com
+windows.net
+dropbox.com
+notion.so
+notion.site
+icloud.com
+adobe.com
+amazonaws.com

@@ -1,0 +1,117 @@
+{
+  "version": "domain-lr-a3d735b9",
+  "trained_at": "2026-12-24T12:21:25+00:00",
+  "sklearn": "1.9.1",
+  "shipped": "domain n-grams + logistic regression, one example per domain",
+  "thresholds": {
+    "warn": 0.7008361220359802,
+    "block": 0.9104276895523071
+  },
+  "rows": {
+    "train": 171053,
+    "validation": 21119,
+    "test": 42700,
+    "rejected": 23
+  },
+  "phishing_share": 0.426,
+  "dataset_bias": {
+    "has a path or query": {
+      "legitimate": 0.0,
+      "phishing": 0.283
+    },
+    "uses https": {
+      "legitimate": 1.0,
+      "phishing": 0.485
+    },
+    "starts with www": {
+      "legitimate": 1.0,
+      "phishing": 0.416
+    }
+  },
+  "candidates": {
+    "domain n-grams + logistic regression, one example per domain": {
+      "pr_auc": 0.8219,
+      "warn": {
+        "recall": 0.3563,
+        "false_positive_rate": 0.01057
+      },
+      "block": {
+        "recall": 0.1956,
+        "false_positive_rate": 0.00081
+      },
+      "known_good_flagged": {
+        "warned_or_blocked": 4,
+        "blocked": 0,
+        "of": 40
+      },
+      "known_good_holdout_flagged": {
+        "warned_or_blocked": 0,
+        "blocked": 0,
+        "of": 40
+      }
+    },
+    "host n-grams + logistic regression": {
+      "pr_auc": 0.8846,
+      "warn": {
+        "recall": 0.5882,
+        "false_positive_rate": 0.01053
+      },
+      "block": {
+        "recall": 0.3895,
+        "false_positive_rate": 0.00059
+      },
+      "known_good_flagged": {
+        "warned_or_blocked": 12,
+        "blocked": 5,
+        "of": 40
+      },
+      "known_good_holdout_flagged": {
+        "warned_or_blocked": 3,
+        "blocked": 0,
+        "of": 40
+      }
+    },
+    "full URL n-grams + logistic regression": {
+      "pr_auc": 0.9189,
+      "warn": {
+        "recall": 0.6985,
+        "false_positive_rate": 0.00935
+      },
+      "block": {
+        "recall": 0.5808,
+        "false_positive_rate": 0.00096
+      },
+      "known_good_flagged": {
+        "warned_or_blocked": 35,
+        "blocked": 32,
+        "of": 40
+      },
+      "known_good_holdout_flagged": {
+        "warned_or_blocked": 35,
+        "blocked": 29,
+        "of": 40
+      }
+    },
+    "lexical features + gradient boosting": {
+      "pr_auc": 0.8483,
+      "warn": {
+        "recall": 0.5767,
+        "false_positive_rate": 0.01238
+      },
+      "block": {
+        "recall": 0.4926,
+        "false_positive_rate": 0.00096
+      },
+      "known_good_flagged": {
+        "warned_or_blocked": 38,
+        "blocked": 37,
+        "of": 40
+      },
+      "known_good_holdout_flagged": {
+        "warned_or_blocked": 40,
+        "blocked": 40,
+        "of": 40
+      }
+    }
+  }
+}
